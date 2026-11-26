@@ -1,4 +1,4 @@
-﻿@using Management.BL
+@using Management.BL
 @using Newtonsoft.Json
 @inject IHttpContextAccessor HttpContextAccessor
 <!DOCTYPE html>
@@ -7,11 +7,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <partial name="_LibrariesCoreCss" />
     <link rel="stylesheet" href="~/css/tdcn.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <partial name="_LibrariesBootstrapIconsCss" />
+    <partial name="_LibrariesSelect2Css" />
+    <partial name="_LibrariesSweetAlertCss" />
     <script>
         // Đặt trước khi load ckeditor.js (nếu để trong layout thì chuyển lên layout)
         window.CKEDITOR_BASEPATH = '@Url.Content("~/lib/ckeditor/")';
@@ -114,18 +114,17 @@
         </main>
     </div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_LibrariesCoreJs" />
     <script src="~/js/ecg_fs.js" asp-append-version="true"></script>
-    <script src="~/js/helpers/barcode_scanner_input.js"></script>
+    <script src="~/js/helpers/barcode_scanner_input.js" asp-append-version="true"></script>
+    <partial name="_LibrariesSelect2Js" />
+    <partial name="_LibrariesSweetAlertJs" />
+    <script src="~/js/swal-helper.js" asp-append-version="true"></script>
     <script src="~/js/tdcn/tdcn.common.js" asp-append-version="true"></script>
     <script src="~/js/tdcn/tdcn.getsample.js" asp-append-version="true"></script>
     <script src="~/js/tdcn/tdcn.process.js" asp-append-version="true"></script>
     <script src="~/js/tdcn/tdcn.returnresult.js" asp-append-version="true"></script>
     <script src="~/js/tdcn/tdcn.init.js" asp-append-version="true"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="~/js/swal-helper.js"></script>
     @* <script src="~/lib/ckeditor/ckeditor.js"></script> *@
     @await RenderSectionAsync("Scripts", required: false)
 </body>

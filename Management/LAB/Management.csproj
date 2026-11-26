@@ -170,6 +170,9 @@
   <ItemGroup>
     <Folder Include="wwwroot\images\result\" />
     <Folder Include="wwwroot\js\pdf\" />
+    <Folder Include="wwwroot\lib\bootstrap-icons\font\fonts\" />
+    <Folder Include="wwwroot\lib\fontawesome\css\" />
+    <Folder Include="wwwroot\lib\fontawesome\webfonts\" />
   </ItemGroup>
 
   <ItemGroup>

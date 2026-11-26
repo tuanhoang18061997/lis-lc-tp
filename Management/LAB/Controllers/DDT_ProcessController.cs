@@ -33,7 +33,7 @@ namespace Management.Controllers
         public readonly DeviceBL _deviceBL;
 
         public DDT_ProcessController(ILogger<DDT_ProcessController> logger, PatientCDHABL patientCDHABL, ObjectBL objectBL, LocationBL locationBL,
-                            DoctorBL doctorBL, UserBL userBL, CategoryBL categoryBL, ServiceBL serviceBL, ResultCDHABL resultCDHABL, 
+                            DoctorBL doctorBL, UserBL userBL, CategoryBL categoryBL, ServiceBL serviceBL, ResultCDHABL resultCDHABL,
                             SettingBL settingBL, GroupBL groupBL, IWebHostEnvironment environment, ToolBL toolBL, HospitalBL hospitalBL, SampleBL sampleBL, DeviceBL deviceBL)
         {
             _logger = logger;
@@ -294,63 +294,31 @@ namespace Management.Controllers
             }
             return Content(_saveResult.ToString());
         }
-
+        // Không cập nhật Description/Result/Suggest khi Valid & In.
+        // Chỉ in từ kết quả đã Lưu; CheckAll có 1 dịch vụ cũng an toàn.
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> ValidPrint([FromBody] ResultCDHAModel resultCDHA)
         {
-            if (resultCDHA != null)
-            {
-                var _dateTime = ToolBL.Get_DateNow();
-                var _userLogin = this.GetUserLogin();
-                var _device = this.GetSession_Device();
-                if (await _resultCDHABL.Update(resultCDHA, _userLogin.Value, _dateTime, _device))
-                {
-                    if (await _resultCDHABL.ValidateCDHAAsync(resultCDHA, _DDT, _userLogin.Value, _dateTime))
-                    {
-                        var _result = await _resultCDHABL.GetResultCDHAByPatientId_ForValidPrint(resultCDHA.resultCDHAId);
-                        if (_result != null)
-                        {
-                            try
-                            {
-                                // === LẤY THÔNG TIN BÁC SĨ THỰC HIỆN (ReturnUser) ===
-                                if (resultCDHA.userReturnResult > 0)   // vì userReturnResult là kiểu int/long
-                                {
-                                    var returnUser = await _userBL.GetUser(resultCDHA.userReturnResult);
-                                    if (returnUser != null)
-                                    {
-                                        ViewData["ReturnUser"] = returnUser; // để Content/Header/Footer dùng khi in
-                                    }
-                                }
-                                ViewData["ResultCDHA"] = _result;
-                                var _serviceCDHA = _serviceBL.GetById(_result?.Service?.Id);
-                                if (_serviceCDHA != null)
-                                {
-                                    ViewData["ServiceCDHA"] = _serviceCDHA.Result;
-                                }
-                                else
-                                {
-                                    ViewData["ServiceCDHA"] = null;
-                                }
-                                var _hospital = await _hospitalBL.GetHospital();
-                                var content = await this.RenderViewAsync("Content", _hospital);
-                                var header = await this.RenderViewAsync("Header", _hospital);
-                                var footer = await this.RenderViewAsync("Footer", _hospital);
-                                var _folder = Path.Combine(_environment.WebRootPath, "pdf", "ddt");
-                                var _file = Path.Combine(_folder, _result?.KeyResultForHis + ".pdf");
-                                var fileBase64 = await _toolBL.ExportPdf_Result(_folder, _file, header, content, footer);
-
-                                return Content(fileBase64);
-                            }
-                            catch { }
-                        }
-                    }
-                }
-            }
-            return Content(string.Empty);
+            return await ValidPrintMultiple(resultCDHA);
         }
+        [HttpPost]
+        [Authorize]
         public async Task<IActionResult> ValidPrintMultiple([FromBody] ResultCDHAModel resultCDHA)
         {
+            if (resultCDHA == null || resultCDHA.patientId <= 0 || resultCDHA.resultCDHAId <= 0)
+                return BadRequest(new { message = "Thiếu bệnh nhân hoặc dịch vụ." });
+
+            var loginUser = this.GetUserLogin();
+            if (!loginUser.HasValue || loginUser.Value <= 0)
+                return Unauthorized();
+
+            // Valid & In chỉ yêu cầu Kết luận đã lưu; Mô tả có thể rỗng.
+            var contentError = await _resultCDHABL.GetValidPrintContentErrorAsync(
+                resultCDHA.patientId, resultCDHA.resultCDHAId, _DDT);
+            if (contentError != null)
+                return Conflict(new { message = contentError });
+
             if (resultCDHA != null)
             {
                 var _dateTime = ToolBL.Get_DateNow();

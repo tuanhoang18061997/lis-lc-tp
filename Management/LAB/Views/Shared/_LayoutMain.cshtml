@@ -1,4 +1,4 @@
-﻿@using Management.BL
+@using Management.BL
 @using Newtonsoft.Json
 @inject IHttpContextAccessor HttpContextAccessor
 @model User
@@ -8,11 +8,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <partial name="_LibrariesCoreCss" />
     <link rel="stylesheet" href="~/css/settup.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/global-loading.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <partial name="_LibrariesBootstrapIconsCss" />
+    <partial name="_LibrariesSweetAlertCss" />
 </head>
 <body class="main-bg">
     <header>
@@ -47,12 +47,11 @@
         </main>
     </div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_LibrariesCoreJs" />
     @* <script src="~/js/xn.js" asp-append-version="true"></script> *@
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="~/js/swal-helper.js"></script>
-    <script src="~/js/global-loading.js"></script>
+    <partial name="_LibrariesSweetAlertJs" />
+    <script src="~/js/swal-helper.js" asp-append-version="true"></script>
+    <script src="~/js/global-loading.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
     @await Html.PartialAsync("_GlobalLoading")
 </body>

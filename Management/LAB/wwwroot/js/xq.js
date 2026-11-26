@@ -207,7 +207,7 @@ function GetSample_SetSelect2_01(isLoadPage) {
         $('#xq_getsample_location').select2({
             placeholder: "-- Chọn --"
         });
-    });   
+    });
 
     if (isLoadPage) {
         $('#xq_getsample_doctor').val("");
@@ -750,7 +750,7 @@ function Process_ResetInput() {
     $('#xq_process_result').empty();
     $('#xq_process_suggest').empty();
     $('#xq_text_key').empty();
-    CKEDITOR.instances["xq_process_description"].setData(""); 
+    CKEDITOR.instances["xq_process_description"].setData("");
     Process_SetSelect2_03(true);
 }
 
@@ -829,7 +829,7 @@ function Process_GetPatientInfo(id) {
             }
         }
     })
-    
+
 }
 
 function Process_GetListServiceForPatient(id) {
@@ -908,7 +908,7 @@ function Process_SaveResult() {
                     }
                 });
                 return true;
-            }          
+            }
         }
         else {
             return false
@@ -943,67 +943,57 @@ function Process_SelectDevice() {
 
 // --- GỌI IN 1 DỊCH VỤ (hành vi cũ), tách riêng thành hàm dùng lại ---
 function _validPrintOne(resultCDHAId, opts, isMulti = false) {
-    // opts: { patientId, returnResultTime, userReturnResult, useSaved, description, result, suggest, selectedImageIds }
-    return new Promise(function (resolve) {
+    // Valid & In only uses data saved in the database; UI/editor fields are not persisted here.
+    return new Promise(function (resolve, reject) {
         var payload = {
             patientId: opts.patientId,
             resultCDHAId: resultCDHAId,
             returnResultTime: opts.returnResultTime,
             userReturnResult: opts.userReturnResult,
-            // các field dưới đây chỉ hữu dụng khi in 1 dịch vụ đang mở editor:
-            description: opts.description || null,
-            result: opts.result || null,
-            suggest: opts.suggest || null,
-            selectedImageIds: Array.isArray(opts.selectedImageIds) ? opts.selectedImageIds : null
+            description: null,
+            result: null,
+            suggest: null,
+            selectedImageIds: isMulti ? null : opts.selectedImageIds
         };
-        if (isMulti) {
-            $.ajax({
-                url: "/XQ_Process/ValidPrintMultiple/",
-                type: "POST",
-                contentType: "application/json; charset=utf-8",
-                dataType: "text",
-                data: JSON.stringify(payload),
-                success: function (resp) {
-                    if (resp) {
-                        // mở PDF
-                        var bytes = atob(resp);
-                        var arr = new Uint8Array(bytes.length);
-                        for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
-                        var blob = new Blob([arr], { type: 'application/pdf;base64' });
-                        window.open(URL.createObjectURL(blob));
-                    }
-                    resolve();
-                },
-                error: function () {
-                    // không chặn chuỗi, tiếp tục cái tiếp theo
-                    resolve();
-                }
-            });
-        } else {
-            $.ajax({
-                url: "/XQ_Process/ValidPrint/",
-                type: "POST",
-                contentType: "application/json; charset=utf-8",
-                dataType: "text",
-                data: JSON.stringify(payload),
-                success: function (resp) {
-                    if (resp) {
-                        // mở PDF
-                        var bytes = atob(resp);
-                        var arr = new Uint8Array(bytes.length);
-                        for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
-                        var blob = new Blob([arr], { type: 'application/pdf;base64' });
-                        window.open(URL.createObjectURL(blob));
-                    }
-                    resolve();
-                },
-                error: function () {
-                    // không chặn chuỗi, tiếp tục cái tiếp theo
-                    resolve();
-                }
-            });
-        }
 
+        $.ajax({
+            url: "/XQ_Process/ValidPrintMultiple/",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            dataType: "text",
+            data: JSON.stringify(payload),
+            success: function (resp) {
+                if (!resp || !resp.trim()) {
+                    reject("Server không trả PDF");
+                    return;
+                }
+                try {
+                    var bytes = atob(resp);
+                    var arr = new Uint8Array(bytes.length);
+                    for (var i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+                    var blob = new Blob([arr], { type: 'application/pdf' });
+                    var url = URL.createObjectURL(blob);
+                    var tab = window.open(url, '_blank');
+                    if (!tab) {
+                        console.warn('XQ PDF tab blocked by browser', resultCDHAId);
+                        // Valid succeeded; do not label this as validation failure.
+                    }
+                    resolve({ resultCDHAId: resultCDHAId, popupBlocked: !tab });
+                } catch (e) {
+                    reject("PDF trả về không hợp lệ: " + (e.message || e));
+                }
+            },
+            error: function (xhr) {
+                var msg = "HTTP " + xhr.status;
+                try {
+                    var body = xhr.responseJSON || JSON.parse(xhr.responseText);
+                    if (body && body.message) msg = body.message;
+                } catch (e) {
+                    if (xhr.responseText && xhr.responseText.length < 180) msg = xhr.responseText;
+                }
+                reject(msg);
+            }
+        });
     });
 }
 
@@ -1046,7 +1036,7 @@ function Process_ValidPrint(mode) {
 
     // Nếu chỉ có 1 dịch vụ => hành vi cũ (dùng nội dung editor hiện tại nếu cần)
     // Nếu nhiều dịch vụ => in lần lượt, dùng dữ liệu đã LƯU ở server (useSaved=true)
-    var isMulti = resultIds.length > 1;
+    var isMulti = (mode === 'selected' || mode === 'all' || resultIds.length > 1);
 
     // Lấy nội dung editor hiện tại (nếu bạn đang cho phép in 1 dịch vụ với nội dung đang chỉnh)
     // Có thể tuỳ chỉnh theo app của bạn:
@@ -1067,18 +1057,40 @@ function Process_ValidPrint(mode) {
     console.log(resultIds);
     $('#showWaitting').modal('show');
 
-    // CHUỖI SEQUENTIAL: nếu nhiều dịch vụ => in lần lượt
+    // Keep working through all selected services but REPORT every failed validation.
+    var failures = [];
+    var blockedTabs = [];
     var chain = Promise.resolve();
     resultIds.forEach(function (rid) {
         chain = chain.then(function () {
-            return _validPrintOne(rid, opts, isMulti);
+            return _validPrintOne(rid, opts, isMulti).then(function (info) {
+                if (info.popupBlocked) blockedTabs.push(rid);
+            }).catch(function (reason) {
+                failures.push({ id: rid, message: String(reason) });
+                console.error('XQ Valid & In failed', rid, reason);
+            });
         });
     });
 
     chain.then(function () {
         try { $('#showWaitting').modal('hide'); } catch (e) { }
+        if (failures.length) {
+            var details = failures.map(function (x) { return x.id + ': ' + x.message; }).join(' | ');
+            SwalHelper.Toast.error('Có ' + failures.length + '/' + resultIds.length + ' dịch vụ Valid/In không thành công. ' + details.slice(0, 260));
+            // Do not reset the patient and hide evidence of failed requests.
+            Process_Get_Count();
+            return;
+        }
+        if (blockedTabs.length) {
+            SwalHelper.Toast.warning('Đã xử lý Valid nhưng trình duyệt chặn ' + blockedTabs.length + ' tab PDF. Hãy cho phép pop-up và in lại.');
+        } else {
+            SwalHelper.Toast.success('Đã xử lý ' + resultIds.length + ' dịch vụ từ kết quả đã lưu.');
+        }
         Process_Refresh();
-        Process_Get_Count();
+    }).catch(function (err) {
+        try { $('#showWaitting').modal('hide'); } catch (e) { }
+        console.error('XQ Valid & In unexpected error', err);
+        SwalHelper.Toast.error('Lỗi khi xử lý Valid & In.');
     });
 }
 
@@ -1609,7 +1621,7 @@ function Process_SignPdf() {
                             (obj && obj.data && (obj.data.id || obj.data.signStoreId)) ||
                             obj.id || obj.signStoreId || null;
                         // giả sử signStoreId đang null để test dev nên gán cứng
-                        signStoreId = signStoreId || "51402"; 
+                        signStoreId = signStoreId || "51402";
                         var keyResult = null;
 
                         // 2) LƯU signStoreId THEO resultCDHAId ĐANG CHỌN
@@ -1853,7 +1865,7 @@ function Process_SignPdf_Multi(mode) {
             });
         });
     }
-    
+
     console.log(pdfJobs);
     // 3. PHASE 2: Gửi 1 lần lên /api/ExternalSign/sign-pdf
 
@@ -2613,7 +2625,7 @@ function ReturnResult_CheckedBoxOnRow(id, event) {
         var marked = $rows.filter(':checked').length;
         var allChecked = total > 0 && marked === total;
         $('#xq_returnresult_chk_all').prop('checked', allChecked);
-        
+
         // Nếu chỉ có 1 checkbox được chọn sau khi click
         var selectedCheckboxes = $(".row-service .form-check-input:checked");
         if (selectedCheckboxes.length === 1) {
@@ -2682,13 +2694,13 @@ $(document).on('change', '.xq-returnresult-chk-service', function () {
 
     // Xử lý hiển thị chi tiết
     var selectedCheckboxes = $(".row-service .form-check-input:checked");
-    
+
     if (selectedCheckboxes.length === 1) {
         console.log("vo === 1");
         // Chỉ 1 được chọn → hiển thị chi tiết
         var selectedId = selectedCheckboxes.first().val();
         ReturnResult_Load_ResultAndImage_ForService(selectedId);
-        
+
         var $row = selectedCheckboxes.first().closest('.row-service');
         var hasDigitalSign = $row.find('.digital-sign-icon').length > 0;
         ReturnResult_ToggleDigitalSignButtons(hasDigitalSign);

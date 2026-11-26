@@ -7,11 +7,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <partial name="_LibrariesCoreCss" />
     <link rel="stylesheet" href="~/css/sa.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <partial name="_LibrariesBootstrapIconsCss" />
+    <partial name="_LibrariesSelect2Css" />
+    <partial name="_LibrariesSweetAlertCss" />
     <script>
         // Đặt trước khi load ckeditor.js (nếu để trong layout thì chuyển lên layout)
         window.CKEDITOR_BASEPATH = '@Url.Content("~/lib/ckeditor/")';
@@ -115,22 +115,20 @@
         </main>
     </div>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_LibrariesCoreJs" />
 
     <!-- SweetAlert2 -->
-    <script src="~/lib/sweetalert2/sweetalert2.all.min.js"
-            asp-append-version="true"></script>
+    <partial name="_LibrariesSweetAlertJs" />
 
     <!-- SwalHelper -->
     <script src="~/js/swal-helper.js"
             asp-append-version="true"></script>
 
     <!-- Select2 -->
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <partial name="_LibrariesSelect2Js" />
 
     <!-- LIS -->
-    <script src="~/js/helpers/barcode_scanner_input.js"></script>
+    <script src="~/js/helpers/barcode_scanner_input.js" asp-append-version="true"></script>
     <script src="~/js/sa.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)

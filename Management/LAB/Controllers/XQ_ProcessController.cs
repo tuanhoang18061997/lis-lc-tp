@@ -283,128 +283,122 @@ namespace Management.Controllers
             return Content(_saveResult.ToString());
         }
 
+        // XQ Safe Valid & Print: never write Description/Result/Suggest during printing.
+        // Users must save results explicitly through SaveResult before validation.
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> ValidPrint([FromBody] ResultCDHAModel resultCDHA)
         {
-            if (resultCDHA != null)
-            {
-                var _dateTime = ToolBL.Get_DateNow();
-                var _userLogin = this.GetUserLogin();
-                var _device = this.GetSession_Device();
-                if (await _resultCDHABL.Update(resultCDHA, resultCDHA.userReturnResult, _dateTime, _device))
-                {
-                    if (await _resultCDHABL.ValidateCDHAAsync(resultCDHA, _XQ, _userLogin.Value, _dateTime))
-                    {
-                        var _result = await _resultCDHABL.GetResultCDHAByPatientId_ForValidPrint(resultCDHA.resultCDHAId);
-                        if (_result != null)
-                        {
-                            try
-                            {
-                                // === LẤY THÔNG TIN BÁC SĨ THỰC HIỆN (ReturnUser) ===
-                                if (resultCDHA.userReturnResult > 0)   // vì userReturnResult là kiểu int/long
-                                {
-                                    var returnUser = await _userBL.GetUser(resultCDHA.userReturnResult);
-                                    if (returnUser != null)
-                                    {
-                                        ViewData["ReturnUser"] = returnUser; // để Content/Header/Footer dùng khi in
-                                    }
-                                }
-                                ViewData["ResultCDHA"] = _result;
-                                var _serviceCDHA = _serviceBL.GetById(_result?.Service?.Id);
-                                if (_serviceCDHA != null)
-                                {
-                                    ViewData["ServiceCDHA"] = _serviceCDHA.Result;
-                                }
-                                else
-                                {
-                                    ViewData["ServiceCDHA"] = null;
-                                }
-                                var _hospital = await _hospitalBL.GetHospital();
-                                var content = await this.RenderViewAsync("Content", _hospital);
-                                var header = await this.RenderViewAsync("Header", _hospital);
-                                var footer = await this.RenderViewAsync("Footer", _hospital);
-                                var _folder = Path.Combine(_environment.WebRootPath, "pdf", "xq");
-                                var _file = Path.Combine(_folder, _result?.KeyResultForHis + ".pdf");
-                                var fileBase64 = await _toolBL.ExportPdf_Result(_folder, _file, header, content, footer);
-                                return Content(fileBase64);
-                            }
-                            catch { }
-                        }
-                    }
-                }
-            }
-            return Content(string.Empty);
+            return await ValidPrintMultiple(resultCDHA);
         }
+
+        // Kept the endpoint name for compatibility with the existing XQ JS/signing flow.
+        [HttpPost]
+        [Authorize]
         public async Task<IActionResult> ValidPrintMultiple([FromBody] ResultCDHAModel resultCDHA)
         {
-            if (resultCDHA != null)
-            {
-                var _dateTime = ToolBL.Get_DateNow();
-                var _userLogin = this.GetUserLogin();
-                var _device = this.GetSession_Device();
-                if (await _resultCDHABL.ValidateCDHAAsync(resultCDHA, _XQ, _userLogin.Value, _dateTime))
-                {
-                    var _result = await _resultCDHABL.GetResultCDHAByPatientId_ForValidPrint(resultCDHA.resultCDHAId);
-                    if (_result != null)
-                    {
-                        try
-                        {
-                            // === LẤY THÔNG TIN BÁC SĨ THỰC HIỆN (ReturnUser) ===
-                            if (resultCDHA.userReturnResult > 0)   // vì userReturnResult là kiểu int/long
-                            {
-                                var returnUser = await _userBL.GetUser(resultCDHA.userReturnResult);
-                                if (returnUser != null)
-                                {
-                                    ViewData["ReturnUser"] = returnUser; // để Content/Header/Footer dùng khi in
-                                }
-                            }
-                            // ========== FILTER ẢNH THEO DANH SÁCH NGƯỜI DÙNG CHỌN ==========
-                            if (resultCDHA.selectedImageIds != null && resultCDHA.selectedImageIds.Count > 0 && _result.ImageCDHAs != null)
-                            {
-                                // Bảo toàn thứ tự người dùng chọn
-                                var orderMap = resultCDHA.selectedImageIds
-                                                    .Select((id, idx) => new { id, idx })
-                                                    .ToDictionary(x => x.id, x => x.idx);
+            if (resultCDHA == null || resultCDHA.patientId <= 0 || resultCDHA.resultCDHAId <= 0)
+                return BadRequest(new { message = "Thiếu bệnh nhân hoặc dịch vụ X-Quang." });
 
-                                // Lọc & sắp xếp theo thứ tự người dùng
-                                _result.ImageCDHAs = _result.ImageCDHAs
-                                    .Where(img => orderMap.ContainsKey(img.Id))         // nếu Id là string: img.ImageCDHAIdString
-                                    .OrderBy(img => orderMap[img.Id])
-                                    .ToList();
-                            }
-                            // ==================================================================
-                            ViewData["ResultCDHA"] = _result;
-                            var _hospital = await _hospitalBL.GetHospital();
-                            var _serviceCDHA = _serviceBL.GetById(_result?.Service?.Id);
-                            if (_serviceCDHA != null)
-                            {
-                                ViewData["ServiceCDHA"] = _serviceCDHA.Result;
-                            }
-                            else
-                            {
-                                ViewData["ServiceCDHA"] = null;
-                            }
-                            // In ngang
-                            //var header = await this.RenderViewAsync("Header_Landscape", _hospital);
-                            //var content_result = await this.RenderViewAsync("Content_Result_Landscape", _hospital);
-                            //var content_image = await this.RenderViewAsync("Content_Image_Landscape", _hospital);
-                            //var footer = await this.RenderViewAsync("Footer_Landscape", _hospital);
-                            // In dọc
-                            var header = await this.RenderViewAsync("Header", _hospital);
-                            var content = await this.RenderViewAsync("Content", _hospital);
-                            var footer = await this.RenderViewAsync("Footer", _hospital);
-                            var _folder = Path.Combine(_environment.WebRootPath, "pdf", "xq");
-                            var _file = Path.Combine(_folder, _result?.KeyResultForHis + ".pdf");
-                            var fileBase64 = await _toolBL.ExportPdf_Result(_folder, _file, header, content, footer);
-                            //var fileBase64 = await _toolBL.ExportPdf_Result_Landscape_OnePage_FromFiles(_folder, _file, header, content_result, content_image, footer, Path.Combine(_environment.WebRootPath, "pdf_templates", "Landscape2ColRaw_SA.html"));
-                            return Content(fileBase64);
-                        }
-                        catch { }
-                    }
+            var loginUserId = this.GetUserLogin();
+            if (!loginUserId.HasValue || loginUserId.Value <= 0)
+                return Unauthorized();
+
+            // Verify that the selected ResultCDHA belongs to this patient AND XQ.
+            var patientResults = await _resultCDHABL.GetListResultCDHAByPatientId(
+                resultCDHA.patientId, _XQ);
+            var savedResult = patientResults?.FirstOrDefault(x => x.Id == resultCDHA.resultCDHAId);
+            if (savedResult == null)
+                return BadRequest(new { message = "Dịch vụ không tồn tại, không thuộc bệnh nhân hoặc không phải X-Quang." });
+
+            var folder = Path.Combine(_environment.WebRootPath, "pdf", "xq");
+            if (string.IsNullOrWhiteSpace(savedResult.KeyResultForHis) ||
+                Path.GetFileName(savedResult.KeyResultForHis) != savedResult.KeyResultForHis)
+                return Conflict(new { message = "Dịch vụ chưa có mã lưu PDF hợp lệ." });
+
+            var pdfFile = Path.Combine(folder, savedResult.KeyResultForHis + ".pdf");
+
+            // A validated service is read-only: reprint its persisted PDF without revalidating
+            // or overwriting any clinical result. If PDF was lost, regenerate from saved DB.
+            if (savedResult.IsValidated == true && System.IO.File.Exists(pdfFile))
+            {
+                try
+                {
+                    var existingBytes = await System.IO.File.ReadAllBytesAsync(pdfFile);
+                    if (existingBytes.Length > 0)
+                        return Content(Convert.ToBase64String(existingBytes));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "XQ reprint read failed. ResultCDHAId={ResultId}", resultCDHA.resultCDHAId);
+                    return StatusCode(500, new { message = "Không đọc được PDF đã Valid." });
                 }
             }
-            return Content(string.Empty);
+
+            // Refuse to create a blank medical report. This action must never save editor data.
+            if (string.IsNullOrWhiteSpace(savedResult.Description) &&
+                string.IsNullOrWhiteSpace(savedResult.Result))
+                return Conflict(new { message = "Dịch vụ chưa lưu mô tả/kết luận. Vui lòng mở từng dịch vụ và Lưu trước khi Valid & In." });
+
+            var dateTime = ToolBL.Get_DateNow();
+            if (savedResult.IsValidated != true)
+            {
+                if (!await _resultCDHABL.ValidateCDHAAsync(
+                    resultCDHA, _XQ, loginUserId.Value, dateTime))
+                    return Conflict(new { message = "Không thể Valid dịch vụ. Kiểm tra trạng thái Invalid, quyền thao tác hoặc dữ liệu." });
+            }
+
+            // Fresh load of persisted data AFTER validating; no call to ResultCDHABL.Update().
+            var result = await _resultCDHABL.GetResultCDHAByPatientId_ForValidPrint(
+                resultCDHA.resultCDHAId);
+            if (result == null || result.PatientId != resultCDHA.patientId)
+                return NotFound(new { message = "Không tìm thấy kết quả đã lưu để in." });
+
+            try
+            {
+                if (resultCDHA.userReturnResult > 0)
+                {
+                    var returnUser = await _userBL.GetUser(resultCDHA.userReturnResult);
+                    if (returnUser != null)
+                        ViewData["ReturnUser"] = returnUser;
+                }
+
+                // Filter image IDs only in memory for the PDF. Never edit the database.
+                if (resultCDHA.selectedImageIds != null &&
+                    resultCDHA.selectedImageIds.Count > 0 && result.ImageCDHAs != null)
+                {
+                    var orderedIds = resultCDHA.selectedImageIds.Distinct().ToList();
+                    var orderMap = orderedIds
+                        .Select((id, idx) => new { id, idx })
+                        .ToDictionary(x => x.id, x => x.idx);
+
+                    result.ImageCDHAs = result.ImageCDHAs
+                        .Where(img => orderMap.ContainsKey(img.Id))
+                        .OrderBy(img => orderMap[img.Id])
+                        .ToList();
+                }
+
+                ViewData["ResultCDHA"] = result;
+                var service = _serviceBL.GetById(result.Service?.Id);
+                ViewData["ServiceCDHA"] = service?.Result;
+
+                var hospital = await _hospitalBL.GetHospital();
+                var header = await this.RenderViewAsync("Header", hospital);
+                var content = await this.RenderViewAsync("Content", hospital);
+                var footer = await this.RenderViewAsync("Footer", hospital);
+                var fileBase64 = await _toolBL.ExportPdf_Result(folder, pdfFile, header, content, footer);
+
+                if (string.IsNullOrWhiteSpace(fileBase64))
+                    return StatusCode(500, new { message = "Valid đã xử lý nhưng xuất PDF thất bại. Có thể in lại từ dữ liệu đã lưu." });
+
+                return Content(fileBase64);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "XQ ValidPrint PDF generation failed. ResultCDHAId={ResultId}",
+                    resultCDHA.resultCDHAId);
+                return StatusCode(500, new { message = "Lỗi tạo PDF. Kết quả đã lưu không bị thay đổi." });
+            }
         }
         [HttpGet]
         [Authorize]

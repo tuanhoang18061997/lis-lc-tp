@@ -141,6 +141,49 @@ namespace Management.BL
             }
         }
 
+
+        // Valid & In dùng KẾT LUẬN đã LƯU (dbo.ResultCDHA.Result).
+        // Không bắt buộc Description. Không ghi đè dữ liệu editor khi Valid.
+        // SaveResult/Update vẫn được phép lưu rỗng (nếu đủ quyền sửa).
+        // PDF upload TDCN là ngoại lệ: kiểm tra PDF riêng tại Controller.
+        public async Task<string> GetValidPrintContentErrorAsync(
+            long patientId, long resultCDHAId, string moduleCode,
+            bool uploadedPdfOnly = false)
+        {
+            if (patientId <= 0 || resultCDHAId <= 0 ||
+                string.IsNullOrWhiteSpace(moduleCode))
+                return "Thiếu mã bệnh nhân hoặc mã dịch vụ.";
+
+            var saved = await _db.ResultCDHAs.AsNoTracking()
+                .Where(r => r.Active && r.Id == resultCDHAId &&
+                    r.PatientId == patientId &&
+                    r.Service.Category.Code == moduleCode)
+                .Select(r => new { r.Result })
+                .FirstOrDefaultAsync();
+
+            if (saved == null)
+                return "Dịch vụ không tồn tại, sai bệnh nhân hoặc không thuộc phân hệ này.";
+
+            // Với báo cáo chỉ có PDF tải lên, kiểm tra PDF tại endpoint tương ứng.
+            if (uploadedPdfOnly) return null;
+
+            if (!HasMeaningfulClinicalText(saved.Result))
+                return "Chưa lưu kết luận. Vui lòng nhập Kết luận và bấm Lưu trước khi Valid & In.";
+
+            return null;
+        }
+
+        // CKEditor có thể tạo markup cho chuỗi trống: <p><br></p>, <p>&nbsp;</p>.
+        private static bool HasMeaningfulClinicalText(string html)
+        {
+            if (string.IsNullOrWhiteSpace(html)) return false;
+            var plain = System.Net.WebUtility.HtmlDecode(
+                System.Text.RegularExpressions.Regex.Replace(html, "<[^>]*>", " "));
+            plain = plain.Replace('\u00A0', ' ').Replace('\u200B', ' ')
+                         .Replace('\uFEFF', ' ');
+            return !string.IsNullOrWhiteSpace(plain);
+        }
+
         public async Task<bool> ValidateCDHAAsync(
             ResultCDHAModel resultCDHA,
             string moduleCode,

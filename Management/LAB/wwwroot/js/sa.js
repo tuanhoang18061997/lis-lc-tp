@@ -501,7 +501,7 @@ function GetSample_DeletePatient() {
                 cache: false,
                 success: function (result) {
                     if (result === '') {
-                        SwalHelper.Alert.error('Lỗi', 'Xoá không thành công. Vui lòng kiểm tra lại!');
+                        SwalHelper.Toast.error('Xoá không thành công. Vui lòng kiểm tra lại!', 5000);
                     }
                     else {
                         GetSample_HideButton(false, true, false, true, false, false)
@@ -510,7 +510,7 @@ function GetSample_DeletePatient() {
                     }
                 },
                 error: function () {
-                    SwalHelper.Alert.error('Lỗi', 'Xoá không thành công. Vui lòng kiểm tra lại!');
+                    SwalHelper.Toast.error('Xoá không thành công. Vui lòng kiểm tra lại!', 5000);
                 }
             });
         }
@@ -566,7 +566,7 @@ function GetSample_SavePatient() {
             dataType: 'text',
             success: function (result) {
                 if (result == "") {
-                    SwalHelper.Alert.error('Lỗi', 'Lưu không thành công. Vui lòng kiểm tra lại!');
+                    SwalHelper.Toast.error('Lưu không thành công. Vui lòng kiểm tra lại!', 5000);
                 }
                 else {
                     GetSample_GetPatientInfo(result);
@@ -576,7 +576,7 @@ function GetSample_SavePatient() {
                 }
             },
             error: function () {
-                SwalHelper.Alert.error('Lỗi', 'Lưu không thành công. Vui lòng kiểm tra lại!');
+                SwalHelper.Toast.error('Lưu không thành công. Vui lòng kiểm tra lại!', 5000);
             }
         });
     }
@@ -606,11 +606,11 @@ function GetSample_ProcessResult() {
                     GetSample_Get_Count();
                 }
                 else {
-                    SwalHelper.Alert.error('Lỗi', 'Xử lý kết quả không thành công. Vui lòng kiểm tra lại!');
+                    SwalHelper.Toast.error('Xử lý kết quả không thành công. Vui lòng kiểm tra lại!', 5000);
                 }
             },
             error: function () {
-                SwalHelper.Alert.error('Lỗi', 'Xử lý kết quả không thành công. Vui lòng kiểm tra lại!');
+                SwalHelper.Toast.error('Xử lý kết quả không thành công. Vui lòng kiểm tra lại!', 5000);
             }
         });
     }
@@ -637,7 +637,7 @@ function GetSample_DeleteServiceForPatient(idResultCDHA) {
         cache: false,
         success: function (result) {
             if (!result.success) {
-                SwalHelper.Alert.error('Lỗi', result.message || 'Không thể kiểm tra dịch vụ. Vui lòng kiểm tra lại!');
+                SwalHelper.Toast.error(result.message || 'Không thể kiểm tra dịch vụ. Vui lòng kiểm tra lại!', 5000);
                 return;
             }
 
@@ -665,17 +665,17 @@ function GetSample_DeleteServiceForPatient(idResultCDHA) {
                             SwalHelper.Toast.success(cancelResult.message);
                             GetSample_GetListServiceForPatient(patientId);
                         } else {
-                            SwalHelper.Alert.error('Lỗi', cancelResult.message || 'Không thể hủy dịch vụ. Vui lòng kiểm tra lại!');
+                            SwalHelper.Toast.error(cancelResult.message || 'Không thể hủy dịch vụ. Vui lòng kiểm tra lại!', 5000);
                         }
                     },
                     error: function () {
-                        SwalHelper.Alert.error('Lỗi', 'Có lỗi xảy ra khi hủy dịch vụ. Vui lòng kiểm tra lại!');
+                        SwalHelper.Toast.error('Có lỗi xảy ra khi hủy dịch vụ. Vui lòng kiểm tra lại!', 5000);
                     }
                 });
             }
         },
         error: function () {
-            SwalHelper.Alert.error('Lỗi', 'Không thể kiểm tra dịch vụ. Vui lòng kiểm tra lại!');
+            SwalHelper.Toast.error('Không thể kiểm tra dịch vụ. Vui lòng kiểm tra lại!', 5000);
         }
     });
 }
@@ -685,7 +685,7 @@ function GetSample_AddServiceForPatient() {
     var patientId = $('#sa_getsample_id').val();
     var doctorId = $('#sa_getsample_doctor').val();
     if (serviceId === "" || patientId === "") {
-        SwalHelper.Alert.error('Lỗi', 'Chỉ định dịch vụ không thành công. Vui lòng kiểm tra lại !');
+        SwalHelper.Toast.error('Chỉ định dịch vụ không thành công. Vui lòng kiểm tra lại !', 5000);
     }
     else {
         $.ajax({
@@ -697,11 +697,11 @@ function GetSample_AddServiceForPatient() {
                     GetSample_GetListServiceForPatient(patientId);
                 }
                 else {
-                    SwalHelper.Alert.error('Lỗi', 'Thêm dịch vụ không thành công. Vui lòng kiểm tra lại!');
+                    SwalHelper.Toast.error('Thêm dịch vụ không thành công. Vui lòng kiểm tra lại!', 5000);
                 }
             },
             error: function () {
-                SwalHelper.Alert.error('Lỗi', 'Thêm dịch vụ không thành công. Vui lòng kiểm tra lại!');
+                SwalHelper.Toast.error('Thêm dịch vụ không thành công. Vui lòng kiểm tra lại!', 5000);
             }
         });
 
@@ -1002,11 +1002,11 @@ function Process_SaveResult() {
                             Process_GetPatientInfo(patientId);
                         }
                         else {
-                            SwalHelper.Alert.error('Lỗi', 'Lưu không thành công. Vui lòng kiểm tra lại!');
+                            SwalHelper.Toast.error('Lưu không thành công. Vui lòng kiểm tra lại!', 5000);
                         }
                     },
                     error: function () {
-                        SwalHelper.Alert.error('Lỗi', 'Không thể kết nối đến server');
+                        SwalHelper.Toast.error('Không thể kết nối đến server', 5000);
                     }
                 });
                 return true;
@@ -1162,13 +1162,50 @@ function SA_ValidPrintFinish(success) {
     }
 }
 
+// Hiển thị chính xác message từ API (409/400/500), không thay bằng lỗi HTTP chung.
+// Fetch không tự tạo responseJSON như jQuery; cần đọc response.text() và parse JSON.
+async function SA_ReadValidPrintError(response) {
+    var fallback = 'Valid & In thất bại (HTTP ' + response.status + ').';
+    var raw = '';
+    try {
+        raw = (await response.text()).trim();
+    } catch (e) {
+        return fallback;
+    }
+    if (!raw) return fallback;
+
+    try {
+        var data = JSON.parse(raw);
+        if (typeof data === 'string' && data.trim()) return data.trim();
+        if (data && typeof data === 'object') {
+            var message = data.message || data.Message || data.detail || data.Detail || data.title || data.Title;
+            if (typeof message === 'string' && message.trim()) return message.trim();
+            // ASP.NET validation errors (ModelState / ValidationProblemDetails)
+            if (data.errors && typeof data.errors === 'object') {
+                var errors = Object.keys(data.errors).reduce(function (acc, key) {
+                    var value = data.errors[key];
+                    if (Array.isArray(value)) return acc.concat(value);
+                    if (typeof value === 'string') acc.push(value);
+                    return acc;
+                }, []);
+                if (errors.length) return errors.join('; ');
+            }
+        }
+    } catch (e) {
+        // Plain-text error cũng có thể được backend trả về.
+    }
+    // Không hiển thị HTML lỗi IIS hoặc JSON thô dài trong Toast.
+    if (raw.charAt(0) !== '<' && raw.charAt(0) !== '{' && raw.length <= 500) return raw;
+    return fallback;
+}
+
 function SA_ValidPrintError(err, popup) {
     if (popup && !popup.closed) {
         try { popup.close(); } catch (e) { }
     }
     console.error('[SA ValidPrint]', err);
-    SwalHelper.Alert.error('Valid & In chưa hoàn tất', (err && err.message) || 'Không tạo được PDF. Vui lòng kiểm tra Network/Console.');
     SA_ValidPrintFinish(false);
+    SwalHelper.Toast.error((err && err.message) || 'Không tạo được PDF. Vui lòng kiểm tra Network/Console.', 6000);
 }
 
 function Process_ValidPrint(mode) {
@@ -1236,7 +1273,7 @@ function Process_ValidPrint(mode) {
             headers: { 'Content-Type': 'application/json; charset=utf-8' },
             body: JSON.stringify(data)
         }).then(async function (response) {
-            if (!response.ok) throw new Error('API ValidPrint trả mã HTTP ' + response.status);
+            if (!response.ok) throw new Error(await SA_ReadValidPrintError(response));
             var base64 = (await response.text()).trim();
             if (!base64) throw new Error('Dịch vụ này không thể Valid lại hoặc tạo PDF. Hãy kiểm tra IsValidated / quyền Invalid của dịch vụ.');
             var decoded = atob(base64);
@@ -1257,12 +1294,7 @@ function Process_ValidPrint(mode) {
         body: JSON.stringify(data)
     }).then(async function (response) {
         if (!response.ok) {
-            var message = 'API ValidPrintSelectedBatch trả mã HTTP ' + response.status;
-            try {
-                var error = await response.json();
-                message = error.message || message;
-            } catch (e) { /* giữ HTTP status làm thông báo */ }
-            throw new Error(message);
+            throw new Error(await SA_ReadValidPrintError(response));
         }
         var actual = Number(response.headers.get('X-SA-Selected-Count'));
         if (actual !== resultIds.length) {
@@ -1293,11 +1325,11 @@ function Process_GetSample() {
                     Process_Refresh();
                 }
                 else {
-                    SwalHelper.Alert.error('Lỗi', 'Lấy mẫu không thành công. Vui lòng kiểm tra lại!');
+                    SwalHelper.Toast.error('Lấy mẫu không thành công. Vui lòng kiểm tra lại!', 5000);
                 }
             },
             error: function () {
-                SwalHelper.Alert.error('Lỗi', 'Lấy mẫu không thành công. Vui lòng kiểm tra lại!');
+                SwalHelper.Toast.error('Lấy mẫu không thành công. Vui lòng kiểm tra lại!', 5000);
             }
         });
     }
@@ -1569,7 +1601,7 @@ function StartCamera() {
             }
         },
         error: function () {
-            SwalHelper.Alert.error('Lỗi', 'Không thể chọn thiết bị. Vui lòng kiểm tra lại!');
+            SwalHelper.Toast.error('Không thể chọn thiết bị. Vui lòng kiểm tra lại!', 5000);
         }
     });
 }
@@ -1600,14 +1632,14 @@ function Process_SelectDevice() {
             dataType: 'text',
             success: function (result) {
                 if (result == 'False') {
-                    SwalHelper.Alert.error('Lỗi', 'Không thể chọn thiết bị. Kiểm tra lại !');
+                    SwalHelper.Toast.error('Không thể chọn thiết bị. Kiểm tra lại !', 5000);
                 }
                 //else {
                 //    StartCamera_01();
                 //}
             },
             error: function () {
-                SwalHelper.Alert.error('Lỗi', 'Không thể chọn thiết bị. Kiểm tra lại !');
+                SwalHelper.Toast.error('Không thể chọn thiết bị. Kiểm tra lại !', 5000);
             }
         });
     }
@@ -1658,7 +1690,7 @@ function SnapShot() {
                 dataType: 'text',
                 success: function (response) {
                     if (response !== 'True') {
-                        SwalHelper.Alert.error("Không thể lưu ảnh. Vui lòng kiểm tra lại!");
+                        SwalHelper.Toast.error("Không thể lưu ảnh. Vui lòng kiểm tra lại!", 5000);
                     }
                     else {
                         Process_Load_Image_ForService(resultCDHAId);
@@ -1730,7 +1762,7 @@ function SnapShot() {
             SnapShot();
         } catch (err) {
             console.error('FootSwitch SnapShot error:', err);
-            SwalHelper.Alert.error('Lỗi', 'Không thể chụp ảnh từ Foot Switch. Vui lòng kiểm tra lại!');
+            SwalHelper.Toast.error('Không thể chụp ảnh từ Foot Switch. Vui lòng kiểm tra lại!', 5000);
         }
     }
 
@@ -1786,7 +1818,7 @@ function DeletePhoto() {
                     dataType: 'text',
                     success: function (response) {
                         if (response === "") {
-                            SwalHelper.Alert.error('Lỗi', 'Không thể xoá ảnh. Vui lòng kiểm tra lại!');
+                            SwalHelper.Toast.error('Không thể xoá ảnh. Vui lòng kiểm tra lại!', 5000);
                         }
                         else {
                             SwalHelper.Toast.success('Xóa ảnh thành công!');
@@ -1794,14 +1826,14 @@ function DeletePhoto() {
                         }
                     },
                     error: function () {
-                        SwalHelper.Alert.error('Lỗi', 'Không thể xoá ảnh. Vui lòng kiểm tra lại!');
+                        SwalHelper.Toast.error('Không thể xoá ảnh. Vui lòng kiểm tra lại!', 5000);
                     }
                 });
             }
         });
     }
     else {
-        SwalHelper.Alert.error('Lỗi', 'Không thể xoá ảnh. Vui lòng kiểm tra lại!');
+        SwalHelper.Toast.error('Không thể xoá ảnh. Vui lòng kiểm tra lại!', 5000);
     }
     //if (imageCDHAId !== null) {
     //    $.ajax({
@@ -1853,7 +1885,7 @@ function UploadHinh(fileInput) {
             processData: false,
             success: function (response) {
                 if (response !== 'True') {
-                    SwalHelper.Alert.error('Lỗi', 'Không thể lưu ảnh. Vui lòng kiểm tra lại!');
+                    SwalHelper.Toast.error('Không thể lưu ảnh. Vui lòng kiểm tra lại!', 5000);
                 } else {
                     //Process_Load_ResultAndImage_ForService(resultCDHAId);
                     Process_CheckedBoxOnRow(resultCDHAId);
@@ -2223,13 +2255,13 @@ function Process_SignPdf() {
                                 }
                             });
                         } else {
-                            SwalHelper.Alert.error("Ký số THẤT BẠI. Đã Valid kết quả. Chọn Invalid kết quả và tiến hành ký số lại.");
+                            SwalHelper.Toast.error("Ký số THẤT BẠI. Đã Valid kết quả. Chọn Invalid kết quả và tiến hành ký số lại.", 5000);
                         }
                     } catch (e) {
                         if (isProbablyBase64(resp)) {
                             openBase64Pdf(resp);
                         } else {
-                            SwalHelper.Alert.error("Đã ký số, phản hồi:\n" + resp);
+                            SwalHelper.Toast.error("Đã ký số, phản hồi:\n" + resp, 5000);
                         }
                     }
                 },
@@ -2237,13 +2269,13 @@ function Process_SignPdf() {
                     $('#showWaitting').modal('hide');
                     var msg = "Ký số THẤT BẠI. Đã Valid kết quả. Chọn Invalid kết quả và tiến hành ký số lại.";
                     //if (xhr && xhr.responseText) msg += "\n" + xhr.responseText;
-                    SwalHelper.Alert.error(msg);
+                    SwalHelper.Toast.error(msg, 5000);
                 }
             });
         },
         error: function () {
             $('#showWaitting').modal('hide');
-            SwalHelper.Alert.error("Xuất PDF không thành công. Vui lòng kiểm tra lại!");
+            SwalHelper.Toast.error("Xuất PDF không thành công. Vui lòng kiểm tra lại!", 5000);
         }
     });
 }
@@ -2402,7 +2434,7 @@ function Process_SignPdf_Multi(mode) {
         if (pdfJobs.length === 0) {
             // không export được cái nào
             $('#showWaitting').modal('hide');
-            SwalHelper.Alert.error('Lỗi', 'Không tạo được file PDF nào để ký.');
+            SwalHelper.Toast.error('Không tạo được file PDF nào để ký.', 5000);
             return;
         }
         startCountdown(120);
@@ -2461,7 +2493,7 @@ function Process_SignPdf_Multi(mode) {
                         resolve();
                         $('#showWaitting').modal('hide');
                         var errorMessage = resp.items[0].data.detail || "";
-                        SwalHelper.Alert.error('Lỗi', `Xảy ra lỗi khi ký: ${errorMessage}`);
+                        SwalHelper.Toast.error(`Xảy ra lỗi khi ký: ${errorMessage}`, 5000);
                         return;
                     }
 
@@ -2564,7 +2596,7 @@ function Process_SignPdf_Multi(mode) {
                     console.log(xhr);
                     var msg = "Ký số thất bại.";
                     if (xhr && xhr.responseJSON) msg += "\n" + xhr.responseJSON.message;
-                    SwalHelper.Alert.error(msg);
+                    SwalHelper.Toast.error(msg, 5000);
                     resolve();
                 }
             });
@@ -2591,7 +2623,7 @@ function base64ToFile(base64, filename, mime) {
         console.log(file)
         return file;
     } catch (e) {
-        SwalHelper.Alert.error('Lỗi', 'Lỗi chuyển đổi base64 -> file: ' + e);
+        SwalHelper.Toast.error('Lỗi chuyển đổi base64 -> file: ' + e, 5000);
         throw e;
     }
 }
@@ -2932,11 +2964,11 @@ function ReturnResult_Invalid() {
                 ReturnResult_Get_Count();
             }
             else {
-                SwalHelper.Alert.error('Lỗi', result || 'Không thể Invalid. Vui lòng kiểm tra lại!');
+                SwalHelper.Toast.error(result || 'Không thể Invalid. Vui lòng kiểm tra lại!', 5000);
             }
         },
         error: function (xhr) {
-            SwalHelper.Alert.error('Lỗi', xhr.responseText || 'Không thể Invalid. Vui lòng kiểm tra lại!');
+            SwalHelper.Toast.error(xhr.responseText || 'Không thể Invalid. Vui lòng kiểm tra lại!', 5000);
         }
     });
 }
@@ -2981,11 +3013,11 @@ function ReturnResult_Invalid_RemoveDigitalSign() {
                     //ReturnResult_Get_Count();
                 }
                 else {
-                    SwalHelper.Alert.error("Không thể Invalid. Vui lòng kiểm tra lại!");
+                    SwalHelper.Toast.error("Không thể Invalid. Vui lòng kiểm tra lại!", 5000);
                 }
             },
             error: function (xhr) {
-                SwalHelper.Alert.error(xhr.responseText || "Không thể Invalid. Vui lòng kiểm tra lại!");
+                SwalHelper.Toast.error(xhr.responseText || "Không thể Invalid. Vui lòng kiểm tra lại!", 5000);
             }
         });
     }
@@ -3038,7 +3070,7 @@ function ReturnResult_Print() {
             $('#showWaitting').modal('hide');
 
             if (response === "") {
-                SwalHelper.Alert.error('Lỗi', 'In không thành công. Vui lòng kiểm tra lại!');
+                SwalHelper.Toast.error('In không thành công. Vui lòng kiểm tra lại!', 5000);
                 return;
             }
 
@@ -3094,13 +3126,13 @@ function ReturnResult_Print() {
 
             } catch (error) {
                 console.error('Lỗi xử lý PDF:', error);
-                SwalHelper.Alert.error('Lỗi', 'Không thể hiển thị file PDF. Vui lòng thử lại!');
+                SwalHelper.Toast.error('Không thể hiển thị file PDF. Vui lòng thử lại!', 5000);
             }
         },
         error: function (xhr, status, error) {
             $('#showWaitting').modal('hide');
             console.error('AJAX Error:', status, error);
-            SwalHelper.Alert.error('Lỗi', 'In không thành công. Vui lòng kiểm tra lại!');
+            SwalHelper.Toast.error('In không thành công. Vui lòng kiểm tra lại!', 5000);
         }
     });
 }
@@ -3341,7 +3373,7 @@ function ReturnResult_ViewSignedPdf() {
             }
         },
         error: function () {
-            SwalHelper.Alert.error('Lỗi', 'Không lấy được signStoreId. Vui lòng kiểm tra!');
+            SwalHelper.Toast.error('Không lấy được signStoreId. Vui lòng kiểm tra!', 5000);
         }
     });
 }
@@ -3358,11 +3390,11 @@ function UpdateSignStatus(resultCDHAId) {
                 console.log("Lưu thành công.");
             }
             else {
-                SwalHelper.Alert.error('Lỗi', 'Thao tác hủy ký chưa thành công');
+                SwalHelper.Toast.error('Thao tác hủy ký chưa thành công', 5000);
             }
         },
         error: function () {
-            SwalHelper.Alert.error('Lỗi', 'Lưu không thành công. Vui lòng kiểm tra lại!');
+            SwalHelper.Toast.error('Lưu không thành công. Vui lòng kiểm tra lại!', 5000);
         }
     });
 }
@@ -3486,7 +3518,7 @@ function ReturnResult_SignPdf_Multi(mode) {
     chain = chain.then(function () {
         if (pdfJobs.length === 0) {
             $('#showWaitting').modal('hide');
-            SwalHelper.Alert.error('Lỗi', 'Không tạo được file PDF nào để ký.');
+            SwalHelper.Toast.error('Không tạo được file PDF nào để ký.', 5000);
             return;
         }
 
@@ -3536,7 +3568,7 @@ function ReturnResult_SignPdf_Multi(mode) {
                         resolve();
                         $('#showWaitting').modal('hide');
                         var messageError = resp?.items[0]?.error || "";
-                        SwalHelper.Alert.error('Lỗi', `Xảy ra lỗi khi ký số: ${messageError}`);
+                        SwalHelper.Toast.error(`Xảy ra lỗi khi ký số: ${messageError}`, 5000);
                         return;
                     }
 
@@ -3631,7 +3663,7 @@ function ReturnResult_SignPdf_Multi(mode) {
                     console.log(xhr);
                     var msg = "Ký số thất bại.";
                     if (xhr && xhr.responseJSON) msg += "\n" + xhr.responseJSON.message;
-                    SwalHelper.Alert.error(msg);
+                    SwalHelper.Toast.error(msg, 5000);
                     resolve();
                 }
             });

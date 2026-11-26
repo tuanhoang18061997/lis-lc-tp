@@ -925,10 +925,31 @@ function Process_SaveResult() {
     }
 }
 
+// Lay thong bao loi tu API SA_TIM; Ajax dataType: "text" khong tu parse JSON 409.
+function _satValidPrintErrorMessage(xhr) {
+    var fallback = 'Không thể Valid & In.';
+    if (!xhr) return fallback;
+
+    var errorData = xhr.responseJSON;
+    if (!errorData && typeof xhr.responseText === 'string' && xhr.responseText.trim()) {
+        try {
+            errorData = JSON.parse(xhr.responseText);
+        } catch (e) {
+            // Response khong phai JSON. Khong dua HTML/error page ra UI.
+        }
+    }
+
+    if (errorData && typeof errorData === 'object') {
+        var message = errorData.message || errorData.Message;
+        if (typeof message === 'string' && message.trim()) return message.trim();
+    }
+    return fallback;
+}
+
 // --- GỌI IN 1 DỊCH VỤ (hành vi cũ), tách riêng thành hàm dùng lại ---
 function _validPrintOne(resultCDHAId, opts, isMulti = false) {
     // opts: { patientId, returnResultTime, userReturnResult, useSaved, description, result, suggest, selectedImageIds }
-    return new Promise(function (resolve) {
+    return new Promise(function (resolve, reject) {
         var payload = {
             patientId: opts.patientId,
             resultCDHAId: resultCDHAId,
@@ -957,11 +978,12 @@ function _validPrintOne(resultCDHAId, opts, isMulti = false) {
                         var blob = new Blob([arr], { type: 'application/pdf;base64' });
                         window.open(URL.createObjectURL(blob));
                     }
-                    resolve();
+                    if (resp) resolve();
+                    else reject(new Error('Dịch vụ ' + resultCDHAId + ': API trả PDF rỗng.'));
                 },
-                error: function () {
-                    // không chặn chuỗi, tiếp tục cái tiếp theo
-                    resolve();
+                error: function (xhr) {
+                    var msg = _satValidPrintErrorMessage(xhr);
+                    reject(new Error('Dịch vụ ' + resultCDHAId + ': ' + msg));
                 }
             });
         } else {
@@ -980,11 +1002,12 @@ function _validPrintOne(resultCDHAId, opts, isMulti = false) {
                         var blob = new Blob([arr], { type: 'application/pdf;base64' });
                         window.open(URL.createObjectURL(blob));
                     }
-                    resolve();
+                    if (resp) resolve();
+                    else reject(new Error('Dịch vụ ' + resultCDHAId + ': API trả PDF rỗng.'));
                 },
-                error: function () {
-                    // không chặn chuỗi, tiếp tục cái tiếp theo
-                    resolve();
+                error: function (xhr) {
+                    var msg = _satValidPrintErrorMessage(xhr);
+                    reject(new Error('Dịch vụ ' + resultCDHAId + ': ' + msg));
                 }
             });
         }
@@ -1280,6 +1303,12 @@ function Process_ValidPrint(mode) {
         try { $('#showWaitting').modal('hide'); } catch (e) { }
         Process_Refresh();
         Process_Get_Count();
+    }).catch(function (err) {
+        try { $('#showWaitting').modal('hide'); } catch (e) { }
+        // Chi can canh bao thanh cong mot phan khi xu ly nhieu dich vu.
+        var message = err && err.message ? err.message : 'Không thể Valid & In.';
+        if (resultIds.length > 1) message += ' Các dịch vụ trước đó có thể đã Valid.';
+        SwalHelper.Toast.error(message);
     });
 }
 

@@ -1407,10 +1407,33 @@ function Process_ValidPrint() {
                                         window.open(fileURL);
                                     }
                                 },
-                                error: function () {
+
+                                error: function (xhr) {
                                     $('#showWaitting').modal('hide');
-                                    SwalHelper.Toast.error("Lưu không thành công. Vui lòng kiểm tra lại!");
+
+                                    var message = "Valid & In thất bại. Vui lòng kiểm tra kết quả đã Lưu!";
+
+                                    if (xhr) {
+                                        var errorData = xhr.responseJSON;
+
+                                        if (!errorData && xhr.responseText) {
+                                            try {
+                                                errorData = JSON.parse(xhr.responseText);
+                                            } catch (e) {
+                                                // Không phải JSON: sử dụng thông báo mặc định.
+                                            }
+                                        }
+
+                                        if (errorData &&
+                                            typeof errorData.message === "string" &&
+                                            errorData.message.trim() !== "") {
+                                            message = errorData.message;
+                                        }
+                                    }
+
+                                    SwalHelper.Toast.error(message);
                                 }
+
                             });
                             return true;
                         }
